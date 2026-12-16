@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace codechap\yii2boost\Commands;
 
+use codechap\yii2boost\Helpers\Frontmatter;
 use codechap\yii2boost\Helpers\ProjectRootResolver;
 use yii\console\Controller;
 use yii\console\ExitCode;
@@ -153,17 +154,11 @@ class SyncRulesController extends Controller
     private function extractSkillDescription(string $skillFile): string
     {
         $content = file_get_contents($skillFile);
+        $frontmatter = Frontmatter::parse($content === false ? '' : $content);
+        $description = Frontmatter::toSingleLine($frontmatter['description'] ?? null);
 
-        if (strpos($content, "---\n") === 0) {
-            $end = strpos($content, "\n---\n", 4);
-            if ($end !== false) {
-                $frontmatter = substr($content, 4, $end - 4);
-                if (preg_match('/^description:\s*["\']?(.+?)["\']?\s*$/m', $frontmatter, $matches)) {
-                    return trim($matches[1]);
-                }
-            }
-        }
-
-        return 'Detailed reference for ' . basename(dirname($skillFile));
+        return $description !== ''
+            ? $description
+            : 'Detailed reference for ' . basename(dirname($skillFile));
     }
 }

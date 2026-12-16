@@ -89,6 +89,7 @@ final class GuidelineWriter
      * Discover skills from a directory of SKILL.md files.
      *
      * Reads YAML frontmatter from each SKILL.md to extract name and description.
+     * Multi-line descriptions are joined into one line for the activation list.
      *
      * @param string $skillsPath Path to skills directory (e.g., .ai/skills/)
      * @return array<array{name: string, description: string}>
@@ -113,26 +114,12 @@ final class GuidelineWriter
                 continue;
             }
 
-            $name = basename(dirname($skillFile));
-            $description = '';
-
-            // Parse YAML frontmatter
-            if (strpos($content, "---\n") === 0) {
-                $end = strpos($content, "\n---\n", 4);
-                if ($end !== false) {
-                    $frontmatter = substr($content, 4, $end - 4);
-                    if (preg_match('/^name:\s*["\']?(.+?)["\']?\s*$/m', $frontmatter, $nameMatch)) {
-                        $name = trim($nameMatch[1]);
-                    }
-                    if (preg_match('/^description:\s*["\']?(.+?)["\']?\s*$/m', $frontmatter, $descMatch)) {
-                        $description = trim($descMatch[1]);
-                    }
-                }
-            }
+            $frontmatter = Frontmatter::parse($content);
+            $name = Frontmatter::toSingleLine($frontmatter['name'] ?? null);
 
             $skills[] = [
-                'name' => $name,
-                'description' => $description,
+                'name' => $name !== '' ? $name : basename(dirname($skillFile)),
+                'description' => Frontmatter::toSingleLine($frontmatter['description'] ?? null),
             ];
         }
 
