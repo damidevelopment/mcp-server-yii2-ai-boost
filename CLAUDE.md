@@ -159,6 +159,8 @@ Yii2 Application Integration
 - Server request/response structure (`ServerTest.php`)
 - Transport layer handling (`StdioTransportTest.php`)
 - Markdown section parsing (`Mcp/Search/MarkdownSectionParserTest.php`)
+- YAML frontmatter parsing, incl. multi-line descriptions (`Helpers/FrontmatterTest.php`)
+- Skill discovery for the CLAUDE.md activation list (`Helpers/GuidelineWriterTest.php`)
 - FTS5 search index management (`Mcp/Search/SearchIndexManagerTest.php`)
 - GitHub guide downloading (`Mcp/Search/GitHubGuideDownloaderTest.php`)
 - Semantic Search tool execution (`Mcp/Tools/SemanticSearchToolTest.php`)
